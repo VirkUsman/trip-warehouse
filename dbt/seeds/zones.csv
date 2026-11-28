@@ -1,0 +1,13 @@
+zone_id,zone_name,borough,surge_factor
+1,Harbour,South,1.1
+2,Old Mill,East,1.0
+3,Station Row,West,1.5
+4,Park Gate,Central,1.2
+5,Market Hill,North,1.0
+6,Riverside,South,1.0
+7,Airport Link,East,1.5
+8,University,West,1.0
+9,Docklands,Central,1.5
+10,Orchard,North,1.1
+11,Highfield,South,1.0
+12,Canal Quay,East,1.0

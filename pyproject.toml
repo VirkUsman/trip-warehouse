@@ -1,0 +1,22 @@
+[project]
+name = "tripwh"
+version = "0.1.0"
+description = "Batch pipeline for ride trip data: PySpark clean-up, dbt models, Airflow schedule"
+requires-python = ">=3.10"
+dependencies = ["pyspark==3.5.3", "pyarrow"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests", "dags"]
