@@ -97,7 +97,7 @@ pytest --ignore=tests/test_dag.py       # 73 cases
 ```
 
 The DAG tests need Airflow, which pins a lot of dependencies, so it goes in its own environment
-with the project's constraints file:
+with Airflow's own constraints file:
 
 ```
 python -m venv .venv-airflow && . .venv-airflow/bin/activate
@@ -112,7 +112,7 @@ DAG runs somewhere other than `/opt/tripwh`.
 ## Limits
 
 - Spark ran in local mode only. It has not been run on a cluster, YARN, Kubernetes or EMR.
-- Airflow was exercised with `airflow dags test` and the SequentialExecutor defaults on one laptop.
+- Airflow was exercised with `airflow dags test`, which runs the tasks in-process on one laptop.
   It has not run on a managed Airflow or with a scheduler under load, so the SLA and retry
   settings are configuration that was inspected, never triggered.
 - The "raw" data is synthetic. The ingest task regenerates a day rather than pulling from a real
