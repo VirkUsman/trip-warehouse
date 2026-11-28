@@ -108,6 +108,14 @@ def test_dbt_command_points_at_the_clean_folder(dag):
     assert "dbt build" in cmd and "clean_path" in cmd
 
 
+def test_commands_survive_a_home_with_a_space(monkeypatch):
+    monkeypatch.setenv("TRIPWH_HOME", "/srv/my pipeline")
+    mod = _load_module()
+    cmds = [t.bash_command for t in mod.dag.tasks if hasattr(t, "bash_command")]
+    assert all("cd '/srv/my pipeline" in c for c in cmds)
+    assert '"clean_path": "/srv/my pipeline/data/clean"' in cmds[-1]
+
+
 def test_tags(dag):
     assert {"trips", "spark", "dbt"} <= set(dag.tags)
 

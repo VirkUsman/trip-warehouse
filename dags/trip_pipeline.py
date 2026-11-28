@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -19,6 +20,10 @@ from airflow.operators.python import PythonOperator
 HOME = os.environ.get("TRIPWH_HOME", "/opt/tripwh")
 PY = os.environ.get("TRIPWH_PYTHON", "python")
 MAX_REJECT_SHARE = 0.10
+# Shell-quoted once, because a checkout under a path with a space broke every bash task.
+Q_HOME = shlex.quote(HOME)
+Q_PY = shlex.quote(PY)
+DBT_VARS = shlex.quote(json.dumps({"clean_path": f"{HOME}/data/clean"}))
 
 
 def check_reject_rate(ds: str, home: str = HOME, limit: float = MAX_REJECT_SHARE) -> float:
@@ -55,7 +60,7 @@ with DAG(
     ingest = BashOperator(
         task_id="ingest",
         bash_command=(
-            f"cd {HOME} && {PY} -m tripwh.generate --out data/raw "
+            f"cd {Q_HOME} && {Q_PY} -m tripwh.generate --out data/raw "
             "--start {{ ds }} --days 1"
         ),
     )
@@ -63,7 +68,7 @@ with DAG(
     spark_clean = BashOperator(
         task_id="spark_clean",
         bash_command=(
-            f"cd {HOME} && {PY} -m tripwh.spark_job "
+            f"cd {Q_HOME} && {Q_PY} -m tripwh.spark_job "
             "--input data/raw/dt={{ ds }} --output data/clean "
             "--rejects data/rejected/dt={{ ds }} --stats data/stats/{{ ds }}.json"
         ),
@@ -78,8 +83,8 @@ with DAG(
     dbt_build = BashOperator(
         task_id="dbt_build",
         bash_command=(
-            f"cd {HOME}/dbt && dbt build --profiles-dir . "
-            f"--vars '{{clean_path: {HOME}/data/clean}}'"
+            f"cd {shlex.quote(HOME + '/dbt')} && dbt build --profiles-dir . "
+            f"--vars {DBT_VARS}"
         ),
         sla=timedelta(minutes=45),
     )
