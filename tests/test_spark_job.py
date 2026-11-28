@@ -7,7 +7,7 @@ from tripwh import generate as g
 
 pytest.importorskip("pyspark")
 
-from tripwh.spark_job import read_raw, run  # noqa: E402
+from tripwh.spark_job import read_raw, run
 
 DAY = date(2026, 1, 5)
 

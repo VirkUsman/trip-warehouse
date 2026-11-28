@@ -10,8 +10,8 @@ os.environ.setdefault("AIRFLOW_HOME", tempfile.mkdtemp(prefix="airflow-home-"))
 os.environ.setdefault("AIRFLOW__CORE__LOAD_EXAMPLES", "False")
 os.environ.setdefault("AIRFLOW__CORE__UNIT_TEST_MODE", "True")
 
-from airflow.exceptions import AirflowFailException  # noqa: E402
-from airflow.models import DagBag  # noqa: E402
+from airflow.exceptions import AirflowFailException
+from airflow.models import DagBag
 
 DAGS = Path(__file__).resolve().parents[1] / "dags"
 

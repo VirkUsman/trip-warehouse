@@ -4,7 +4,7 @@ import pytest
 
 pytest.importorskip("pyspark")
 
-from tripwh import transform as t  # noqa: E402
+from tripwh import transform as t
 
 
 def rows(df):

@@ -1,5 +1,6 @@
 import csv
 from datetime import date, datetime
+from itertools import pairwise
 
 import pytest
 
@@ -82,7 +83,7 @@ def test_a_driver_never_has_overlapping_trips():
         by_driver.setdefault(r["driver_id"], []).append((r["pickup_ts"], r["dropoff_ts"]))
     for trips in by_driver.values():
         trips.sort()
-        for (_, prev_end), (next_start, _) in zip(trips, trips[1:]):
+        for (_, prev_end), (next_start, _) in pairwise(trips):
             assert next_start >= prev_end
 
 
@@ -113,7 +114,10 @@ def test_write_day_csv_in_two_parts(tmp_path):
     manifest = g.write_day(DAY, tmp_path, seed=5)
     files = sorted((tmp_path / "dt=2026-01-05").glob("part-*.csv"))
     assert [f.name for f in files] == ["part-0.csv", "part-1.csv"]
-    total = sum(sum(1 for _ in csv.DictReader(open(f))) for f in files)
+    total = 0
+    for f in files:
+        with open(f, newline="") as fh:
+            total += sum(1 for _ in csv.DictReader(fh))
     assert total == manifest["rows"]
 
 

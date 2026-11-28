@@ -1,0 +1,46 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  spark-and-dbt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt ruff -e .
+      - run: ruff check .
+      - name: pytest (generator, Spark transforms, Spark job)
+        run: pytest --ignore=tests/test_dag.py
+      - name: Land and clean three days
+        run: |
+          python -m tripwh.generate --out data/raw --start 2026-01-01 --days 3
+          for ds in 2026-01-01 2026-01-02 2026-01-03; do
+            python -m tripwh.spark_job --input data/raw/dt=$ds --output data/clean \
+              --rejects data/rejected/dt=$ds --stats data/stats/$ds.json > /dev/null 2>&1
+          done
+      - name: dbt build
+        working-directory: dbt
+        run: dbt build --profiles-dir .
+
+  dag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Airflow with its constraints file
+        run: |
+          pip install -r requirements-airflow.txt \
+            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.12.txt"
+      - run: pytest tests/test_dag.py -p no:cacheprovider
