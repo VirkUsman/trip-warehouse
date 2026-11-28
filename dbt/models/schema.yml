@@ -1,0 +1,89 @@
+version: 2
+
+models:
+  - name: stg_trips
+    description: Cleaned trips from the Spark job, one row per trip_id.
+    columns:
+      - name: trip_id
+        tests: [unique, not_null]
+      - name: driver_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_drivers')
+              field: driver_id
+      - name: pickup_zone_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_zones')
+              field: zone_id
+      - name: dropoff_zone_id
+        tests:
+          - relationships:
+              to: ref('stg_zones')
+              field: zone_id
+      - name: payment_type
+        tests:
+          - accepted_values:
+              values: [card, cash, wallet]
+      - name: status
+        tests:
+          - accepted_values:
+              values: [completed, cancelled]
+      - name: fare_amount
+        tests: [not_null]
+      - name: trip_date
+        tests: [not_null]
+
+  - name: stg_zones
+    columns:
+      - name: zone_id
+        tests: [unique, not_null]
+
+  - name: stg_drivers
+    columns:
+      - name: driver_id
+        tests: [unique, not_null]
+      - name: home_zone_id
+        tests:
+          - relationships:
+              to: ref('stg_zones')
+              field: zone_id
+
+  - name: int_trips_enriched
+    columns:
+      - name: trip_id
+        tests: [unique, not_null]
+      - name: pickup_zone_name
+        tests: [not_null]
+
+  - name: daily_zone_revenue
+    description: One row per pickup zone per day.
+    tests:
+      - unique_combination:
+          columns: [trip_date, pickup_zone_id]
+    columns:
+      - name: trip_date
+        tests: [not_null]
+      - name: pickup_zone_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_zones')
+              field: zone_id
+
+  - name: driver_utilisation
+    description: One row per driver per day with at least one trip.
+    tests:
+      - unique_combination:
+          columns: [trip_date, driver_id]
+    columns:
+      - name: driver_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_drivers')
+              field: driver_id
+      - name: utilisation
+        tests: [not_null]
