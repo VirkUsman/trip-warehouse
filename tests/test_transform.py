@@ -2,7 +2,9 @@ from decimal import Decimal
 
 import pytest
 
-from tripwh import transform as t
+pytest.importorskip("pyspark")
+
+from tripwh import transform as t  # noqa: E402
 
 
 def rows(df):

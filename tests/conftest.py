@@ -1,13 +1,11 @@
 import pytest
 
-pyspark = pytest.importorskip("pyspark")
-
-from tripwh.spark_job import build_session  # noqa: E402
-from tripwh.transform import RAW_COLUMNS, RAW_SCHEMA  # noqa: E402
-
 
 @pytest.fixture(scope="session")
 def spark():
+    pytest.importorskip("pyspark")
+    from tripwh.spark_job import build_session
+
     session = build_session("tripwh-tests", "local[2]")
     yield session
     session.stop()
@@ -16,6 +14,8 @@ def spark():
 @pytest.fixture
 def make_raw(spark):
     """Build a raw DataFrame from partial dicts; missing columns get a valid default."""
+    from tripwh.transform import RAW_COLUMNS, RAW_SCHEMA
+
     base = {
         "trip_id": "T1", "driver_id": "D001", "rider_id": "R1", "pickup_zone_id": "1",
         "dropoff_zone_id": "2", "pickup_ts": "2026-01-05 09:00:00",

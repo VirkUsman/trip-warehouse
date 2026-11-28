@@ -4,7 +4,10 @@ from datetime import date
 import pytest
 
 from tripwh import generate as g
-from tripwh.spark_job import read_raw, run
+
+pytest.importorskip("pyspark")
+
+from tripwh.spark_job import read_raw, run  # noqa: E402
 
 DAY = date(2026, 1, 5)
 
