@@ -1,0 +1,32 @@
+name: trip_warehouse
+version: "0.1.0"
+config-version: 2
+profile: trip_warehouse
+
+seed-paths: ["seeds"]
+model-paths: ["models"]
+test-paths: ["tests"]
+
+vars:
+  # Root of the Parquet written by the Spark job, partitioned by trip_date.
+  clean_path: "../data/clean"
+
+seeds:
+  trip_warehouse:
+    zones:
+      +column_types:
+        zone_id: integer
+    drivers:
+      +column_types:
+        shift_start_hour: integer
+        shift_hours: integer
+        home_zone_id: integer
+
+models:
+  trip_warehouse:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table

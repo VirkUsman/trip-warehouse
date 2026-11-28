@@ -1,0 +1,7 @@
+trip_warehouse:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('TRIPWH_DUCKDB', 'target/tripwh.duckdb') }}"
+      threads: 2
